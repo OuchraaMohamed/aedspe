@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المستخدمين - نظام تدبير الانخراط</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Arial', 'Noto Sans Arabic', sans-serif; 
+            direction: rtl; 
+            text-align: right; 
+            background-color: #f8fafc;
+            line-height: 1.6;
+        }
+
+        /* Header Styles */
+        .header {
+            background: white;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 4rem;
+        }
+
+        .nav-desktop {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .nav-link.active {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+
+        .nav-link:not(.active) {
+            color: #374151;
+        }
+
+        .nav-link:not(.active):hover {
+            background-color: #f9fafb;
+            color: #111827;
+        }
+
+        .nav-link i {
+            margin-left: 0.5rem;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .menu-button {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            color: #374151;
+            background: none;
+            border: none;
+            cursor: pointer;
+            min-height: 44px;
+            min-width: 44px;
+            transition: all 0.2s;
+        }
+
+        .menu-button:hover {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+
+        .nav-mobile {
+            display: none;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            width: 100%;
+            z-index: 40;
+        }
+
+        .nav-mobile.show {
+            display: block;
+        }
+
+        .nav-mobile-content {
+            padding: 0.5rem;
+        }
+
+        .nav-mobile .nav-link {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Main Content Styles */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Toggle Button Styles */
+        .controls-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .toggle-form-button {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-form-button:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-1px);
+        }
+
+        /* Search Box Styles */
+        .search-container {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+
+        .content-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .content-grid.hidden-form {
+            grid-template-columns: 1fr;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .form-card.hidden {
+            max-height: 0;
+            padding: 0;
+            margin: 0;
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title i {
+            margin-left: 0.5rem;
+            color: #3b82f6;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-input {
+            width: auto;
+            margin: 0;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .submit-button:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-1px);
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .message.success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .message.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 0.375rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .users-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .users-table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .users-table tbody tr.hidden {
+            display: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-badge.special {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.normal {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .action-button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin: 0 0.25rem;
+        }
+
+        .action-button.primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .action-button.primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .action-button.success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .action-button.success:hover {
+            background-color: #059669;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+
+        .clear-search {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+
+        .clear-search:hover {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .user-info {
+            background-color: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .user-info h4 {
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info p {
+            color: #6b7280;
+            margin: 0.25rem 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-desktop {
+                display: none;
+            }
+
+            .menu-button {
+                display: flex;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .content-grid.hidden-form {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-container {
+                max-width: none;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .main-container {
+                margin: 1rem auto;
+                padding: 0 0.5rem;
+            }
+
+            .form-card, .table-card {
+                padding: 1rem;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+
+            .action-button {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .users-table th,
+            .users-table td {
+                padding: 0.5rem;
+                font-size: 0.875rem;
+            }
+
+            .action-button {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-content">
+                <nav class="nav-desktop">
+                    <a href="{% url 'ajouter_douar' %}" class="nav-link">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>الدواوير</span>
+                    </a>
+                    <a href="{% url 'statistiques_inkhirat' %}" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>الإحصائيات</span>
+                    </a>
+                    <a href="{% url 'user_management' %}" class="nav-link active">
+                        <i class="fas fa-users"></i>
+                        <span>العدادات</span>
+                    </a>
+                </nav>
+
+                <div class="logo">
+                    <h1>نظام تدبير الانخراط</h1>
+                </div>
+
+                <button id="menu-button" class="menu-button">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <nav id="nav-mobile" class="nav-mobile">
+                <div class="nav-mobile-content">
+                    <a href="{% url 'ajouter_douar' %}" class="nav-link">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>الدواوير</span>
+                    </a>
+                    <a href="{% url 'statistiques_inkhirat' %}" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>الإحصائيات</span>
+                    </a>
+                    <a href="{% url 'user_management' %}" class="nav-link active">
+                        <i class="fas fa-users"></i>
+                        <span>العدادات</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <h2 class="page-title">
+            <i class="fas fa-users"></i>
+            إدارة المستخدمين
+        </h2>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <button id="toggle-form-btn" class="toggle-form-button">
+                <i class="fas fa-plus"></i>
+                <span>إظهار نموذج إضافة مستخدم</span>
+            </button>
+
+            <a href="{% url 'consommation_list' %}" class="btn btn-success">
+                <i class="fas fa-file-pdf"></i>
+                لائحة الاستهلاكات
+            </a>
+
+            <div class="search-container">
+                <div style="position: relative;">
+                    <input type="text" id="search-input" class="search-input" placeholder="البحث برقم العداد...">
+                    <i class="fas fa-search search-icon"></i>
+                    <button id="clear-search" class="clear-search" style="position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                <!-- Sélection du mois -->
+                <div>
+                    <label for="moisSelection" style="margin-right: 5px;">📅 اختر الشهر :</label>
+                    <input type="month" id="moisSelection">
+                </div>
+
+                <!-- Bouton télécharger tickets du mois -->
+                <button id="downloadMonthBtn" style="background-color: #2196F3; color: white; padding: 5px 10px; border: none; border-radius: 5px;">
+                    📥 تحميل تذاكر
+                </button>
+
+            </div>
+
+
+        </div>
+
+        <div class="content-layout">
+            <div id="content-grid" class="content-grid hidden-form">
+                <!-- Form Card-->
+                <div id="form-card" class="form-card hidden">
+                    <h3 class="card-title">
+                        <i class="fas fa-user-plus"></i>
+                        إضافة مستخدم جديد
+                    </h3>
+
+                    <form method="POST" action="{% url 'user_management' %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="numero_3adad" class="form-label">
+                                <i class="fas fa-tachometer-alt"></i>
+                                رقم عداد الماء
+                            </label>
+                            <input type="text" id="numero_3adad" name="numero_3adad" class="form-input" required placeholder="أدخل رقم العداد">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nom" class="form-label">
+                                <i class="fas fa-user"></i>
+                                الاسم الكامل
+                            </label>
+                            <input type="text" id="nom" name="nom" class="form-input" required placeholder="أدخل الاسم الكامل">
+                        </div>
+
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="tarif_special" name="tarif_special" class="checkbox-input">
+                                <label for="tarif_special" class="form-label">
+                                    <i class="fas fa-star"></i>
+                                    تعرفة خاصة (سعر ثابت 10 دراهم)
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-button">
+                            <i class="fas fa-plus"></i>
+                            إضافة المستخدم
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Table Card -->
+                <div class="table-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-list"></i>
+                        قائمة المستخدمين
+                        {% if users %}
+                            <span id="users-count" style="margin-right: auto; background: #3b82f6; color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;">
+                                {{ users|length }} مستخدم
+                            </span>
+                            <span style="margin-right: auto; background: #3b82f6; color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;">
+                                <a href="{% url 'consumption_report' %}" style="color: white; text-decoration: none;">تقرير</a>
+                            </span>
+                        {% endif %}
+                    </h3>
+
+                    {% if users %}
+                        <div class="table-container">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <i class="fas fa-tachometer-alt"></i>
+                                            رقم العداد
+                                        </th>
+                                        <th>
+                                            <i class="fas fa-user"></i>
+                                            الاسم
+                                        </th>
+                                        <th>
+                                            <i class="fas fa-star"></i>
+                                            نوع التعرفة
+                                        </th>
+                                        <th>
+                                            <i class="fas fa-cogs"></i>
+                                            الإجراءات
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-tbody">
+                                    {% for user in users %}
+                                        <tr data-meter-number="{{ user.numero_3adad }}">
+                                            <td>
+                                                <strong>{{ user.numero_3adad }}</strong>
+                                            </td>
+                                            <td>{{ user.nom }}</td>
+                                            <td>
+                                                {% if user.tarif_special %}
+                                                    <span class="status-badge special">
+                                                        <i class="fas fa-star"></i>
+                                                        تعرفة خاصة
+                                                    </span>
+                                                {% else %}
+                                                    <span class="status-badge normal">
+                                                        <i class="fas fa-calculator"></i>
+                                                        تعرفة عادية
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <button class="action-button success" onclick="openConsumptionModal({{ user.id }}, '{{ user.nom }}', '{{ user.numero_3adad }}',{{ user.get_last_consumption_value }}, {{ user.tarif_special|yesno:'true,false' }})">
+                                                    <i class="fas fa-plus"></i>
+                                                    إضافة استهلاك
+                                                </button>
+                                                <button class="action-button primary" onclick="viewConsumptions({{ user.id }})">
+                                                    <i class="fas fa-eye"></i>
+                                                    عرض الاستهلاك
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="no-results" class="no-results" style="display: none;">
+                            <i class="fas fa-search"></i>
+                            <h4>لم يتم العثور على نتائج</h4>
+                            <p>لا يوجد مستخدمين يطابقون رقم العداد المبحوث عنه</p>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-users"></i>
+                            <h4>لا يوجد مستخدمين مسجلين</h4>
+                            <p>قم بإضافة أول مستخدم باستخدام النموذج</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Consumption Modal -->
+    <div id="consumption-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    إضافة استهلاك جديد
+                </h3>
+                <button class="modal-close" onclick="closeConsumptionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="user-info">
+                    <h4 id="modal-user-name">اسم المستخدم</h4>
+                    <p><strong>رقم العداد:</strong> <span id="modal-user-number"></span></p>
+                    <p><strong>نوع التعرفة:</strong> <span id="modal-user-tariff"></span></p>
+                </div>
+
+                <form id="consumption-form" method="POST" action="{% url 'add_consumption' %}">
+                    {% csrf_token %}
+                    <input type="hidden" id="user-id" name="user_id" value="">
+
+                    <div class="form-group">
+                        <label for="mois" class="form-label">
+                            <i class="fas fa-calendar"></i>
+                            الشهر
+                        </label>
+                        <input type="month" id="mois" name="mois" class="form-input" required lang="ar">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cons_dernier" class="form-label">
+                            <i class="fas fa-history"></i>
+                            الاستهلاك السابق (لتر)
+                        </label>
+                        <input type="number" id="cons_dernier" name="cons_dernier" class="form-input" step="0.1"  style="background-color: #f9fafb; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cons_actuel" class="form-label">
+                            <i class="fas fa-tachometer-alt"></i>
+                            الاستهلاك الحالي (لتر)
+                        </label>
+                        <input type="number" id="cons_actuel" name="cons_actuel" class="form-input" step="0.1" required placeholder="أدخل الاستهلاك الحالي">
+                    </div>
+
+                    <div class="form-group">
+                        <div class="user-info" style="background-color: #f0f9ff; border: 1px solid #0ea5e9;">
+                            <h4 style="color: #0369a1;">معاينة السعر</h4>
+                            <p id="price-preview" style="color: #0369a1; font-weight: bold; font-size: 1.1rem;">
+                                السعر سيحسب تلقائياً بناءً على الاستهلاك
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-button">
+                        <i class="fas fa-save"></i>
+                        حفظ الاستهلاك
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserTariff = false;
+        let isFormVisible = false;
+
+        // Toggle form visibility
+        function toggleForm() {
+            const formCard = document.getElementById('form-card');
+            const contentGrid = document.getElementById('content-grid');
+            const toggleBtn = document.getElementById('toggle-form-btn');
+            const btnIcon = toggleBtn.querySelector('i');
+            const btnText = toggleBtn.querySelector('span');
+
+            isFormVisible = !isFormVisible;
+
+            if (isFormVisible) {
+                formCard.classList.remove('hidden');
+                contentGrid.classList.remove('hidden-form');
+                btnIcon.className = 'fas fa-minus';
+                btnText.textContent = 'إخفاء نموذج إضافة مستخدم';
+                toggleBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            } else {
+                formCard.classList.add('hidden');
+                contentGrid.classList.add('hidden-form');
+                btnIcon.className = 'fas fa-plus';
+                btnText.textContent = 'إظهار نموذج إضافة مستخدم';
+                toggleBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            }
+        }
+
+        // Search functionality
+        function searchUsers() {
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search');
+            const tbody = document.getElementById('users-tbody');
+            const noResults = document.getElementById('no-results');
+            const usersCount = document.getElementById('users-count');
+            const tableContainer = document.querySelector('.table-container');
+
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            const rows = tbody ? tbody.querySelectorAll('tr') : [];
+
+            if (searchTerm === '') {
+                // Show all rows
+                rows.forEach(row => {
+                    row.classList.remove('hidden');
+                });
+                clearBtn.style.display = 'none';
+                if (noResults) noResults.style.display = 'none';
+                if (tableContainer) tableContainer.style.display = 'block';
+                if (usersCount) usersCount.style.display = 'block';
+                return;
+            }
+
+            clearBtn.style.display = 'block';
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const meterNumber = row.getAttribute('data-meter-number') || '';
+                if (meterNumber.toLowerCase().includes(searchTerm)) {
+                    row.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+
+            // Show/hide no results message
+            if (visibleCount === 0 && rows.length > 0) {
+                if (noResults) noResults.style.display = 'block';
+                if (tableContainer) tableContainer.style.display = 'none';
+            } else {
+                if (noResults) noResults.style.display = 'none';
+                if (tableContainer) tableContainer.style.display = 'block';
+            }
+
+            // Update count
+            if (usersCount) {
+                if (visibleCount === rows.length) {
+                    usersCount.style.display = 'block';
+                } else {
+                    usersCount.style.display = 'none';
+                }
+            }
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('search-input');
+            searchInput.value = '';
+            searchUsers();
+            searchInput.focus();
+        }
+
+        // Mobile menu toggle
+        document.getElementById('menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('nav-mobile');
+            mobileMenu.classList.toggle('show');
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('nav-mobile');
+            const menuButton = document.getElementById('menu-button');
+
+            if (!mobileMenu.contains(event.target) && !menuButton.contains(event.target)) {
+                mobileMenu.classList.remove('show');
+            }
+        });
+
+        // Event listeners
+        document.getElementById('toggle-form-btn').addEventListener('click', toggleForm);
+        document.getElementById('search-input').addEventListener('input', searchUsers);
+        document.getElementById('clear-search').addEventListener('click', clearSearch);
+
+        // Form validation and enhancement
+        /*
+        document.querySelector('form[action="{% url 'user_management' %}"]').addEventListener('submit', function(e) {
+            const numeroInput = document.getElementById('numero_3adad');
+            const nomInput = document.getElementById('nom');
+
+            // Basic validation
+            if (!numeroInput.value.trim()) {
+                e.preventDefault();
+                numeroInput.focus();
+                alert('يرجى إدخال رقم العداد');
+                return;
+            }
+
+            if (!nomInput.value.trim()) {
+                e.preventDefault();
+                nomInput.focus();
+                alert('يرجى إدخال الاسم');
+                return;
+            }
+
+            // Show loading state
+            const submitButton = document.querySelector('.submit-button');
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+            submitButton.disabled = true;
+        });
+        */
+        // Auto-hide messages after 5 seconds
+        document.querySelectorAll('.message').forEach(function(message) {
+            setTimeout(function() {
+                message.style.opacity = '0';
+                message.style.transform = 'translateY(-10px)';
+                setTimeout(function() {
+                    message.remove();
+                }, 300);
+            }, 5000);
+        });
+
+        // Modal functions
+        function openConsumptionModal(userId, userName, userNumber, get_last_consumption, tariffSpecial) {
+            currentUserTariff = tariffSpecial;
+
+            document.getElementById('user-id').value = userId;
+            document.getElementById('modal-user-name').textContent = userName;
+            document.getElementById('modal-user-number').textContent = userNumber;
+
+            // Afficher la dernière consommation dans l'input
+            document.getElementById('cons_dernier').value = get_last_consumption || 0;
+
+            document.getElementById('modal-user-tariff').textContent = tariffSpecial ? 'تعرفة خاصة (10 دراهم ثابت)' : 'تعرفة عادية';
+
+            // Set default month to current month
+            const now = new Date();
+            const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('mois').value = currentMonth;
+
+            // Reset form mais garder les valeurs importantes
+            document.getElementById('consumption-form').reset();
+            document.getElementById('user-id').value = userId;
+            document.getElementById('mois').value = currentMonth;
+            document.getElementById('cons_dernier').value = get_last_consumption || 0;
+
+            document.getElementById('consumption-modal').classList.add('show');
+        }
+
+        function closeConsumptionModal() {
+            document.getElementById('consumption-modal').classList.remove('show');
+        }
+
+        function viewConsumptions(userId) {
+            // This would redirect to a consumption history page
+            window.location.href = `/user/${userId}/consumptions/`;
+        }
+
+        // Price calculation
+        function calculatePrice() {
+            const consActuel = parseFloat(document.getElementById('cons_actuel').value) || 0;
+            const consDernier = parseFloat(document.getElementById('cons_dernier').value) || 0;
+            const pricePreview = document.getElementById('price-preview');
+
+            if (consActuel > 0 && consDernier >= 0) {
+                let price;
+                const consumption = consActuel - consDernier;
+
+                if (currentUserTariff) {
+                    price = 10; // Fixed price for special tariff
+                    pricePreview.textContent = `السعر: ${price} درهم (تعرفة خاصة)`;
+                } else {
+                    if (consumption >= 0) {
+                        price = (consumption * 10) + 10; // Standard formula
+                        pricePreview.textContent = `السعر: ${price} درهم (استهلاك: ${consumption} لتر)`;
+                    } else {
+                        pricePreview.textContent = 'خطأ: الاستهلاك الحالي أقل من السابق';
+                        pricePreview.style.color = '#dc2626';
+                        return;
+                    }
+                }
+                pricePreview.style.color = '#0369a1';
+            } else {
+                pricePreview.textContent = 'السعر سيحسب تلقائياً بناءً على الاستهلاك';
+                pricePreview.style.color = '#0369a1';
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+    // Mettre le mois actuel par défaut
+    let now = new Date();
+    let moisActuel = now.toISOString().slice(0, 7); // Format "YYYY-MM"
+    document.getElementById('moisSelection').value = moisActuel;
+
+    // Télécharger PDF
+    document.getElementById('downloadMonthBtn').addEventListener('click', function () {
+        let mois = document.getElementById('moisSelection').value;
+        if (!mois) {
+            alert("Veuillez choisir un mois !");
+            return;
+        }
+        let [annee, numMois] = mois.split('-');
+        window.location.href = `/tickets/${annee}/${numMois}/?action=download`;
+    });
+
+    // Imprimer PDF
+    document.getElementById('printAllBtn').addEventListener('click', function () {
+        let mois = document.getElementById('moisSelection').value;
+        if (!mois) {
+            alert("Veuillez choisir un mois !");
+            return;
+        }
+        let [annee, numMois] = mois.split('-');
+        window.open(`/tickets/${annee}/${numMois}/?action=print`, '_blank');
+    });
+});
+
+
+        // Add event listeners for price calculation
+        document.getElementById('cons_actuel').addEventListener('input', calculatePrice);
+        document.getElementById('cons_dernier').addEventListener('input', calculatePrice);
+
+        // Consumption form validation
+        document.getElementById('consumption-form').addEventListener('submit', function(e) {
+            const consActuel = parseFloat(document.getElementById('cons_actuel').value);
+            const consDernier = parseFloat(document.getElementById('cons_dernier').value);
+
+            if (consActuel < consDernier) {
+                e.preventDefault();
+                alert('خطأ: الاستهلاك الحالي لا يمكن أن يكون أقل من الاستهلاك السابق');
+                return;
+            }
+
+            // Show loading state
+            const submitButton = this.querySelector('.submit-button');
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+            submitButton.disabled = true;
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('consumption-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeConsumptionModal();
+            }
+        });
+
+        // Prevent modal close when clicking inside modal content
+        document.querySelector('.modal-content').addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + F to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('search-input').focus();
+            }
+
+            // Escape to clear search
+            if (e.key === 'Escape') {
+                const searchInput = document.getElementById('search-input');
+                if (searchInput.value) {
+                    clearSearch();
+                } else if (document.getElementById('consumption-modal').classList.contains('show')) {
+                    closeConsumptionModal();
+                }
+            }
+        });
+
+        // Auto-focus search when typing (if not in input field)
+        document.addEventListener('keypress', function(e) {
+            const activeElement = document.activeElement;
+            const isInputFocused = activeElement.tagName === 'INPUT' ||
+                                  activeElement.tagName === 'TEXTAREA' ||
+                                  activeElement.isContentEditable;
+
+            if (!isInputFocused && e.key.match(/[0-9]/)) {
+                const searchInput = document.getElementById('search-input');
+                searchInput.focus();
+                searchInput.value = e.key;
+                searchUsers();
+            }
+        });
+    </script>
+</body>
+</html>

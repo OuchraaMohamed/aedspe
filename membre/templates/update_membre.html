@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Modifier Membre</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+  <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-lg mt-6">
+    <h2 class="text-xl font-bold text-center mb-4">✏️ Modifier le Membre</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label for="nom" class="block text-sm font-medium text-gray-700">Nom du Membre</label>
+        <input type="text" name="nom" id="nom" value="{{ membre.nom }}" class="w-full px-4 py-2 border rounded-md" required>
+      </div>
+      <div class="text-center">
+        <button type="submit" class="bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-700">Mettre à jour</button>
+      </div>
+    </form>
+
+    <hr class="my-6">
+    <div class="text-center">
+      <a href="{% url 'ajouter_membre' douar_id=membre.douar.id %}" class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-700">⬅️ Retour à l'ajout de Membre</a>
+    </div>
+  </div>
+</body>
+</html>

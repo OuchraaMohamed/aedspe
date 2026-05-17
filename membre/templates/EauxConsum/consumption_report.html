@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير الاستهلاك الشامل - نظام تدبير الانخراط</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Noto Sans Arabic', sans-serif;
+            direction: rtl;
+            text-align: right;
+            background-color: #f8fafc;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 0.75rem;
+            color: white;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.2s, shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: white;
+        }
+
+        .stat-icon.users { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .stat-icon.consumptions { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-icon.revenue { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .stat-icon.average { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .data-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f3f4f6;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            gap: 0.25rem;
+        }
+
+        .badge.high {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.medium {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.low {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b7280;
+        }
+
+        .no-data i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        .chart-container {
+            padding: 2rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: #6b7280;
+            color: white;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background: #4b5563;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.5rem;
+                margin: 1rem auto;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.875rem;
+            }
+
+            .back-button {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .header-section h1 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="{% url 'user_management' %}" class="back-button">
+        <i class="fas fa-arrow-right"></i>
+        العودة للقائمة
+    </a>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header-section">
+            <h1>
+                <i class="fas fa-chart-line"></i>
+                تقرير الاستهلاك الشامل
+            </h1>
+            <p>نظرة شاملة على استهلاك المياه والإحصائيات المالية</p>
+        </div>
+
+        <!-- Overview Stats -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon users">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value">{{ total_users }}</div>
+                <div class="stat-label">إجمالي المستخدمين</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon consumptions">
+                    <i class="fas fa-tint"></i>
+                </div>
+                <div class="stat-value">{{ total_consumptions }}</div>
+                <div class="stat-label">إجمالي السجلات</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon revenue">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="stat-value">{{ current_month_revenue|floatformat:0 }}</div>
+                <div class="stat-label">إيرادات الشهر الحالي (درهم)</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon average">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="stat-value">{{ users_without_consumption_count }}</div>
+                <div class="stat-label">مستخدمين بدون سجل</div>
+            </div>
+        </div>
+
+        <!-- Monthly Report -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    التقرير الشهري
+                </h2>
+            </div>
+
+            {% if monthly_report %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الشهر</th>
+                                <th>عدد المستخدمين</th>
+                                <th>إجمالي الاستهلاك (لتر)</th>
+                                <th>متوسط الاستهلاك</th>
+                                <th>إجمالي الإيرادات (درهم)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month_data in monthly_report %}
+                                <tr>
+                                    <td>{{ month_data.month|date:"Y-m" }}</td>
+                                    <td>{{ month_data.total_users }}</td>
+                                    <td>{{ month_data.total_consumption|floatformat:0 }}</td>
+                                    <td>{{ month_data.avg_consumption|floatformat:1 }}</td>
+                                    <td>{{ month_data.total_revenue|floatformat:0 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="no-data">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>لا توجد بيانات شهرية</h3>
+                    <p>لم يتم تسجيل أي بيانات شهرية بعد</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Top Consumers -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-trophy"></i>
+                    أكبر المستهلكين
+                </h2>
+            </div>
+
+            {% if top_consumers %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الترتيب</th>
+                                <th>اسم المستخدم</th>
+                                <th>رقم العداد</th>
+                                <th>إجمالي الاستهلاك (لتر)</th>
+                                <th>إجمالي المبلغ (درهم)</th>
+                                <th>عدد الأشهر</th>
+                                <th>متوسط شهري</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in top_consumers %}
+                                <tr>
+                                    <td>
+                                        {% if forloop.counter <= 3 %}
+                                            <i class="fas fa-medal" style="color:
+                                                {% if forloop.counter == 1 %}#ffd700
+                                                {% elif forloop.counter == 2 %}#c0c0c0
+                                                {% else %}#cd7f32{% endif %}"></i>
+                                        {% endif %}
+                                        {{ forloop.counter }}
+                                    </td>
+                                    <td>{{ user.nom }}</td>
+                                    <td>{{ user.numero_3adad }}</td>
+                                    <td>{{ user.total_consumption|floatformat:0 }}</td>
+                                    <td>{{ user.total_spent|floatformat:0 }}</td>
+                                    <td>{{ user.months_count }}</td>
+                                    <td>{{ user.average_monthly|floatformat:1 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="no-data">
+                    <i class="fas fa-users"></i>
+                    <h3>لا توجد بيانات مستهلكين</h3>
+                    <p>لم يتم تسجيل أي استهلاك بعد</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Users Without Consumption -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-user-slash"></i>
+                    مستخدمين بدون سجل استهلاك ({{ users_without_consumption|length }})
+                </h2>
+            </div>
+
+            {% if users_without_consumption %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>اسم المستخدم</th>
+                                <th>رقم العداد</th>
+                                <th>نوع التعرفة</th>
+                                <th>تاريخ التسجيل</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users_without_consumption %}
+                                <tr>
+                                    <td>{{ user.nom }}</td>
+                                    <td>{{ user.numero_3adad }}</td>
+                                    <td>
+                                        {% if user.tarif_special %}
+                                            <span class="badge low">
+                                                <i class="fas fa-star"></i>
+                                                تعرفة خاصة
+                                            </span>
+                                        {% else %}
+                                            <span class="badge medium">
+                                                <i class="fas fa-calculator"></i>
+                                                تعرفة عادية
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ user.date_joined|date:"Y-m-d" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="no-data">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>ممتاز!</h3>
+                    <p>جميع المستخدمين لديهم سجل استهلاك</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

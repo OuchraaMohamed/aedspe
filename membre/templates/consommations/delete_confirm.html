@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supprimer la consommation</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .danger-zone {
+            border: 2px solid #dc3545;
+            border-radius: 8px;
+            background-color: #f8d7da;
+        }
+        .consumption-summary {
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-danger text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Confirmation de suppression
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-danger">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-warning"></i>
+                                Attention - Action irréversible !
+                            </h5>
+                            <p class="mb-0">Vous êtes sur le point de supprimer définitivement une consommation. Cette action ne peut pas être annulée.</p>
+                        </div>
+
+                        <!-- Résumé de la consommation à supprimer -->
+                        <div class="consumption-summary p-4 mb-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-info-circle text-info"></i>
+                                Consommation à supprimer
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-5">Utilisateur:</dt>
+                                        <dd class="col-sm-7"><strong>{{ consommation.user.nom }}</strong></dd>
+
+                                        <dt class="col-sm-5">N° Compteur:</dt>
+                                        <dd class="col-sm-7"><code>{{ consommation.user.numero_3adad }}</code></dd>
+
+                                        <dt class="col-sm-5">Mois:</dt>
+                                        <dd class="col-sm-7">
+                                            <span class="badge bg-info">{{ consommation.mois|date:"F Y" }}</span>
+                                        </dd>
+
+                                        <dt class="col-sm-5">Type de tarif:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if consommation.user.tarif_special %}
+                                                <span class="badge bg-warning text-dark">Tarif Spécial</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Tarif Standard</span>
+                                            {% endif %}
+                                        </dd>
+                                    </dl>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-6">Cons. précédente:</dt>
+                                        <dd class="col-sm-6">{{ consommation.cons_dernier|floatformat:2 }} L</dd>
+
+                                        <dt class="col-sm-6">Cons. actuelle:</dt>
+                                        <dd class="col-sm-6">{{ consommation.cons_actuel|floatformat:2 }} L</dd>
+
+                                        <dt class="col-sm-6">Consommation:</dt>
+                                        <dd class="col-sm-6">
+                                            <strong class="text-primary">{{ consommation.consommation_liters|floatformat:2 }} L</strong>
+                                        </dd>
+
+                                        <dt class="col-sm-6">Prix facturé:</dt>
+                                        <dd class="col-sm-6">
+                                            <strong class="text-success">{{ consommation.prix }} MAD</strong>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <dl class="row">
+                                        <dt class="col-sm-3">Date d'enregistrement:</dt>
+                                        <dd class="col-sm-9">{{ consommation.date_creation|date:"d/m/Y à H:i" }}</dd>
+
+                                        {% if consommation.date_modification != consommation.date_creation %}
+                                            <dt class="col-sm-3">Dernière modification:</dt>
+                                            <dd class="col-sm-9">{{ consommation.date_modification|date:"d/m/Y à H:i" }}</dd>
+                                        {% endif %}
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Zone de danger -->
+                        <div class="danger-zone p-4 mb-4">
+                            <h5 class="text-danger mb-3">
+                                <i class="fas fa-skull-crossbones"></i>
+                                Conséquences de la suppression
+                            </h5>
+
+                            <ul class="text-danger mb-3">
+                                <li>Les données de consommation seront <strong>définitivement perdues</strong></li>
+                                <li>Le montant de <strong>{{ consommation.prix }} MAD</strong> ne sera plus comptabilisé</li>
+                                <li>L'historique de {{ consommation.user.nom }} sera modifié</li>
+                                <li>Les statistiques de l'utilisateur seront recalculées</li>
+                                <li>Cette action <strong>ne peut pas être annulée</strong></li>
+                            </ul>
+
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirmUnderstanding">
+                                <label class="form-check-label text-danger" for="confirmUnderstanding">
+                                    <strong>Je comprends que cette action est irréversible</strong>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <a href="{% url 'consommation_detail' consommation.pk %}" class="btn btn-outline-secondary me-2">
+                                    <i class="fas fa-arrow-left"></i>
+                                    Retour au détail
+                                </a>
+                                <a href="{% url 'consommation_list' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-list"></i>
+                                    Liste des consommations
+                                </a>
+                            </div>
+
+                            <div>
+                                <a href="{% url 'consommation_update' consommation.pk %}" class="btn btn-success me-2">
+                                    <i class="fas fa-edit"></i>
+                                    Modifier plutôt
+                                </a>
+                                <form method="post" style="display: inline;" id="deleteForm">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger" id="deleteButton" disabled>
+                                        <i class="fas fa-trash"></i>
+                                        Supprimer définitivement
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Activer/désactiver le bouton de suppression selon la case à cocher
+        document.getElementById('confirmUnderstanding').addEventListener('change', function() {
+            const deleteButton = document.getElementById('deleteButton');
+            deleteButton.disabled = !this.checked;
+
+            if (this.checked) {
+                deleteButton.classList.remove('btn-danger');
+                deleteButton.classList.add('btn-outline-danger');
+            } else {
+                deleteButton.classList.remove('btn-outline-danger');
+                deleteButton.classList.add('btn-danger');
+            }
+        });
+
+        // Double confirmation avant suppression
+        document.getElementById('deleteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const userConfirm = confirm(
+                `DERNIÈRE CONFIRMATION\n\n` +
+                `Êtes-vous absolument certain de vouloir supprimer la consommation de "${{{ consommation.user.nom }}}" ` +
+                `pour ${{{ consommation.mois|date:"F Y" }}} ?\n\n` +
+                `Cette action supprimera définitivement :\n` +
+                `- Consommation : ${{{ consommation.consommation_liters|floatformat:2 }}} L\n` +
+                `- Montant : ${{{ consommation.prix }}} MAD\n\n` +
+                `Tapez "SUPPRIMER" pour confirmer :`
+            );
+
+            if (userConfirm) {
+                const finalConfirm = prompt(
+                    'Pour confirmer définitivement, tapez exactement "SUPPRIMER" (en majuscules) :'
+                );
+
+                if (finalConfirm === 'SUPPRIMER') {
+                    this.submit();
+                } else {
+                    alert('Suppression annulée. Le texte de confirmation ne correspond pas.');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

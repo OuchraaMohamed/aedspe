@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تصدير بيانات الانخراط</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .export-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin: 20px auto;
+            max-width: 800px;
+        }
+        
+        .page-title {
+            color: #333;
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+        
+        .export-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .section-title {
+            color: #495057;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .douar-select {
+            margin-bottom: 25px;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .export-btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-pdf {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+        }
+        
+        .btn-pdf:hover {
+            background: linear-gradient(45deg, #c82333, #a71e2a);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .btn-xlsx {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-xlsx:hover {
+            background: linear-gradient(45deg, #20c997, #17a2b8);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .form-select {
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: #0d47a1;
+        }
+        
+        .info-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .export-container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+            
+            .export-btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="export-container">
+            <h1 class="page-title">
+                <i class="fas fa-download"></i>
+                تصدير بيانات الانخراط (2015 - 2024)
+            </h1>
+            
+            <div class="info-box text-center">
+                <i class="fas fa-info-circle info-icon"></i>
+                <p class="mb-0">يمكنك تصدير البيانات لجميع الدواوير أو اختيار دوار محدد</p>
+            </div>
+            
+            <!-- تصدير دوار محدد -->
+            <div class="export-section">
+                <h3 class="section-title">
+                    <i class="fas fa-map-marker-alt"></i>
+                    تصدير دوار محدد
+                </h3>
+                
+                <div class="douar-select">
+                    <label for="douar-select" class="form-label">اختر الدوار:</label>
+                    <select class="form-select" id="douar-select">
+                        <option value="">اختر دوار...</option>
+                        {% for douar in douars %}
+                            <option value="{{ douar.id }}">{{ douar.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="export-buttons">
+                    <button class="export-btn btn-pdf" onclick="exportDouar('pdf')">
+                        <i class="fas fa-file-pdf"></i>
+                        تصدير PDF
+                    </button>
+                    <button class="export-btn btn-xlsx" onclick="exportDouar('xlsx')">
+                        <i class="fas fa-file-excel"></i>
+                        تصدير Excel
+                    </button>
+                </div>
+            </div>
+            
+            <!-- تصدير جميع الدواوير -->
+            <div class="export-section">
+                <h3 class="section-title">
+                    <i class="fas fa-globe"></i>
+                    تصدير جميع الدواوير
+                </h3>
+                
+                <div class="export-buttons">
+                    <a href="{% url 'export_pdf' %}" class="export-btn btn-pdf">
+                        <i class="fas fa-file-pdf"></i>
+                        تصدير جميع الدواوير PDF
+                    </a>
+                    <a href="{% url 'export_xlsx' %}" class="export-btn btn-xlsx">
+                        <i class="fas fa-file-excel"></i>
+                        تصدير جميع الدواوير Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function exportDouar(format) {
+            const douarSelect = document.getElementById('douar-select');
+            const douarId = douarSelect.value;
+            
+            if (!douarId) {
+                alert('يرجى اختيار دوار أولاً');
+                return;
+            }
+            
+            let url;
+            if (format === 'pdf') {
+                url = `{% url 'export_pdf' %}?douar_id=${douarId}`;
+            } else if (format === 'xlsx') {
+                url = `{% url 'export_xlsx' %}?douar_id=${douarId}`;
+            }
+            
+            // فتح الرابط في نافذة جديدة لتحميل الملف
+            window.open(url, '_blank');
+        }
+        
+        // إضافة تأثير التحميل
+        document.querySelectorAll('.export-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
+                this.style.pointerEvents = 'none';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.pointerEvents = 'auto';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

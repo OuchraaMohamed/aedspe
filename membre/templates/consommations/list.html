@@ -1,0 +1,1135 @@
+{% load consumption_filters %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قائمة استهلاك المياه</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0052cc;
+            --secondary-blue: #deebff;
+            --success-green: #006644;
+            --warning-orange: #ff8b00;
+            --danger-red: #de350b;
+            --neutral-gray: #6b778c;
+            --light-bg: #f4f5f7;
+            --white: #ffffff;
+            --border-light: #dfe1e6;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.15);
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--light-bg);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Header optimisé */
+        .main-header {
+            background: linear-gradient(135deg, var(--primary-blue), #0065ff);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .main-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .main-header p {
+            font-size: 0.9rem;
+            margin: 0.5rem 0 0 0;
+        }
+
+        /* Carte de filtres compacte */
+        .filter-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+            padding: 1.25rem;
+        }
+
+        .filter-row {
+            gap: 1rem;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--neutral-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-select, .form-control {
+            font-size: 0.875rem;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(0, 82, 204, 0.2);
+        }
+
+        /* Tableau optimisé avec cellules plus petites */
+        .consumption-table {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        .table-container {
+            overflow: auto;
+            max-height: 75vh;
+            position: relative;
+        }
+
+        .table {
+            margin: 0;
+            font-size: 0.8rem;
+        }
+
+        .table th {
+            background: #253858;
+            color: white;
+            border: none;
+            font-weight: 600;
+            text-align: center;
+            vertical-align: middle;
+            padding: 0.75rem 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        /* Colonne utilisateur optimisée */
+        .user-column {
+            min-width: 180px;
+            max-width: 200px;
+            position: sticky;
+            right: 0;
+            z-index: 5;
+            background: inherit;
+        }
+
+        .user-info {
+            background: #f8faff;
+            border-left: 3px solid var(--primary-blue);
+            padding: 0.75rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--primary-blue);
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+            line-height: 1.2;
+        }
+
+        .user-number {
+            font-size: 0.75rem;
+            color: var(--neutral-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .tarif-badge {
+            font-size: 0.65rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .badge-special {
+            background: #fff4e6;
+            color: #b25000;
+            border: 1px solid #ffcc95;
+        }
+
+        .badge-standard {
+            background: #e6fcff;
+            color: #0065cc;
+            border: 1px solid #b3f5ff;
+        }
+
+        /* Colonnes mois compactes */
+        .month-column {
+            min-width: 85px;
+            max-width: 95px;
+            padding: 0;
+        }
+
+        .month-header {
+            background: #f4f5f7;
+            color: #172b4d;
+            font-weight: 600;
+            padding: 0.75rem 0.25rem;
+            text-align: center;
+            border-bottom: 2px solid #dfe1e6;
+        }
+
+        .month-name {
+            font-size: 0.75rem;
+            margin-bottom: 2px;
+        }
+
+        .month-year {
+            font-size: 0.65rem;
+            opacity: 0.7;
+        }
+
+        /* Cellules de consommation compactes */
+        .consumption-cell {
+            text-align: center;
+            vertical-align: middle;
+            padding: 0.5rem 0.25rem;
+            transition: all 0.2s ease;
+            position: relative;
+            min-height: 60px;
+        }
+
+        .consumption-value {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+            line-height: 1.1;
+        }
+
+        .consumption-price {
+            font-size: 0.7rem;
+            margin-bottom: 0.25rem;
+            line-height: 1.1;
+        }
+
+        .consumption-category {
+            font-size: 0.6rem;
+            padding: 1px 4px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        /* États de consommation */
+        .consumption-high {
+            background: linear-gradient(135deg, #ffebe6, #ffdbdb);
+            border-left: 3px solid var(--danger-red);
+        }
+
+        .consumption-high .consumption-value {
+            color: var(--danger-red);
+        }
+
+        .consumption-high .consumption-price {
+            color: #a8001a;
+        }
+
+        .consumption-high .consumption-category {
+            background: #ffebe6;
+            color: var(--danger-red);
+        }
+
+        .consumption-medium {
+            background: linear-gradient(135deg, #fff4e6, #ffe7cc);
+            border-left: 3px solid var(--warning-orange);
+        }
+
+        .consumption-medium .consumption-value {
+            color: var(--warning-orange);
+        }
+
+        .consumption-medium .consumption-price {
+            color: #cc7000;
+        }
+
+        .consumption-medium .consumption-category {
+            background: #fff4e6;
+            color: var(--warning-orange);
+        }
+
+        .consumption-low {
+            background: linear-gradient(135deg, #e6fcf5, #ccf7e8);
+            border-left: 3px solid var(--success-green);
+        }
+
+        .consumption-low .consumption-value {
+            color: var(--success-green);
+        }
+
+        .consumption-low .consumption-price {
+            color: #004d33;
+        }
+
+        .consumption-low .consumption-category {
+            background: #e6fcf5;
+            color: var(--success-green);
+        }
+
+        .no-data {
+            background: #f8f9fa;
+            color: #8993a4;
+        }
+
+        .no-data-icon {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .no-data-text {
+            font-size: 0.65rem;
+        }
+
+        /* Colonne actions compacte */
+        .actions-column {
+            min-width: 100px;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            background: inherit;
+        }
+
+        .actions-cell {
+            background: #f8faff;
+            border-right: 3px solid var(--primary-blue);
+            padding: 0.5rem 0.25rem;
+        }
+
+        .action-btn {
+            font-size: 0.65rem;
+            padding: 0.25rem 0.5rem;
+            margin: 0.1rem;
+            border-radius: 4px;
+            min-width: 45px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add {
+            background: var(--success-green);
+            color: white;
+            border: none;
+        }
+
+        .btn-view {
+            background: #0052cc;
+            color: white;
+            border: none;
+        }
+
+        .btn-edit {
+            background: var(--warning-orange);
+            color: white;
+            border: none;
+        }
+
+        /* Statistiques compactes */
+        .stats-container {
+            margin-top: 1.5rem;
+        }
+
+        .stats-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stats-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stats-label {
+            font-size: 0.75rem;
+            color: var(--neutral-gray);
+        }
+
+        /* Boutons d'action principaux */
+        .primary-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-action {
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        /* Effets hover et interactions */
+        .consumption-cell:hover {
+            transform: scale(1.02);
+            z-index: 2;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        /* Scrollbar personnalisée */
+        .table-container::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f2f4;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #c1c7d0;
+            border-radius: 3px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #a5adba;
+        }
+
+        /* États vides */
+        .empty-state {
+            padding: 3rem 2rem;
+            text-align: center;
+            color: var(--neutral-gray);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-header {
+                padding: 1rem 0;
+            }
+
+            .main-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .filter-card {
+                padding: 1rem;
+            }
+
+            .month-column {
+                min-width: 75px;
+                max-width: 80px;
+            }
+
+            .user-column {
+                min-width: 150px;
+                max-width: 160px;
+            }
+
+            .consumption-cell {
+                padding: 0.4rem 0.2rem;
+                min-height: 50px;
+            }
+
+            .consumption-value {
+                font-size: 0.75rem;
+            }
+
+            .consumption-price {
+                font-size: 0.65rem;
+            }
+
+            .action-btn {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.4rem;
+                min-width: 40px;
+            }
+
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .filter-row > div {
+                margin-bottom: 1rem;
+            }
+
+            .primary-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-primary-action {
+                width: 100%;
+            }
+        }
+
+        /* Animation de chargement */
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Focus states pour l'accessibilité */
+        .action-btn:focus,
+        .form-control:focus,
+        .form-select:focus {
+            outline: 2px solid var(--primary-blue);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="main-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-lg-8 col-md-7">
+                    <h1>
+                        <i class="fas fa-tint me-2"></i>
+                        نظام إدارة استهلاك المياه
+                    </h1>
+                    <p>قائمة شاملة لجميع المستخدمين واستهلاكهم الشهري</p>
+                </div>
+                <div class="col-lg-4 col-md-5">
+                    <div class="stats-card">
+                        <div class="stats-label">إجمالي المستخدمين</div>
+                        <div class="stats-number text-primary">{{ users|length }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <!-- Filtres -->
+        <div class="filter-card">
+            <div class="row filter-row align-items-end">
+                <div class="col-lg-2 col-md-3 col-sm-6">
+                    <label class="form-label">
+                        <i class="fas fa-user me-1"></i>
+                        المستخدم
+                    </label>
+                    <select name="user" class="form-select form-select-sm">
+                        <option value="">جميع المستخدمين</option>
+                        {% for user in all_users %}
+                            <option value="{{ user.id }}"
+                                    {% if current_filters.user|stringformat:"s" == user.id|stringformat:"s" %}selected{% endif %}>
+                                {{ user.nom }} ({{ user.numero_3adad }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-2 col-sm-6">
+                    <label class="form-label">
+                        <i class="fas fa-calendar me-1"></i>
+                        السنة
+                    </label>
+                    <select name="year" class="form-select form-select-sm">
+                        <option value="">كل السنوات</option>
+                        {% for year in available_years %}
+                            <option value="{{ year }}"
+                                    {% if current_filters.year == year|stringformat:"s" %}selected{% endif %}>
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                    <label class="form-label">
+                        <i class="fas fa-search me-1"></i>
+                        البحث
+                    </label>
+                    <input type="text" name="search" class="form-control form-control-sm"
+                           placeholder="اسم المستخدم أو رقم العداد..."
+                           value="{{ current_filters.search }}">
+                </div>
+
+                <div class="col-lg-2 col-md-2 col-sm-6">
+                    <label class="form-label">
+                        <i class="fas fa-tag me-1"></i>
+                        التعرفة
+                    </label>
+                    <select name="tarif" class="form-select form-select-sm">
+                        <option value="">جميع الأنواع</option>
+                        <option value="special" {% if current_filters.tarif == "special" %}selected{% endif %}>
+                            خاصة
+                        </option>
+                        <option value="standard" {% if current_filters.tarif == "standard" %}selected{% endif %}>
+                            عادية
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-2">
+                    <div class="primary-actions">
+                        <button type="button" class="btn btn-primary btn-primary-action" onclick="applyFilters()">
+                            <i class="fas fa-search me-1"></i>
+                            فلترة
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-primary-action" onclick="resetFilters()">
+                            <i class="fas fa-times me-1"></i>
+                            إعادة تعيين
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <a href="{% url 'consommation_create' %}" class="btn btn-success btn-primary-action">
+                        <i class="fas fa-plus me-1"></i>
+                        إضافة استهلاك جديد
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau principal -->
+        <div class="consumption-table">
+            <div class="table-container">
+                <table class="table table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th class="user-column">
+                                <i class="fas fa-user me-1"></i>
+                                المستخدم
+                            </th>
+                            {% for month in months %}
+                                <th class="month-header month-column">
+                                    <div class="month-name">{{ month.month_name }}</div>
+                                    <div class="month-year">{{ month.year }}</div>
+                                </th>
+                            {% endfor %}
+                            <th class="actions-column">
+                                <i class="fas fa-cogs me-1"></i>
+                                إجراءات
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_data in users %}
+                            <tr>
+                                <td class="user-info user-column">
+                                    <div class="user-name">{{ user_data.user.nom }}</div>
+                                    <div class="user-number">
+                                        <i class="fas fa-hashtag me-1"></i>
+                                        {{ user_data.user.numero_3adad }}
+                                    </div>
+                                    {% if user_data.user.tarif_special %}
+                                        <span class="tarif-badge badge-special">
+                                            <i class="fas fa-star me-1"></i>خاصة
+                                        </span>
+                                    {% else %}
+                                        <span class="tarif-badge badge-standard">
+                                            <i class="fas fa-list me-1"></i>عادية
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                {% for month in months %}
+                                    {% with month_data=user_data.consumptions|lookup:month.key %}
+                                        <td class="consumption-cell month-column
+                                            {% if month_data %}
+                                                {% if month_data.category == 'high' %}consumption-high
+                                                {% elif month_data.category == 'medium' %}consumption-medium
+                                                {% elif month_data.category == 'low' %}consumption-low
+                                                {% endif %}
+                                            {% else %}no-data{% endif %}">
+
+                                            {% if month_data %}
+                                                <div class="consumption-value">
+                                                    {{ month_data.liters|floatformat:1 }} م³
+                                                </div>
+                                                <div class="consumption-price">
+                                                    {{ month_data.price|floatformat:2 }} درهم
+                                                </div>
+                                                <span class="consumption-category">
+                                                    {% if month_data.category == 'high' %}مرتفع
+                                                    {% elif month_data.category == 'medium' %}متوسط
+                                                    {% else %}منخفض{% endif %}
+                                                </span>
+                                            {% else %}
+                                                <div class="no-data-icon">
+                                                    <i class="fas fa-minus"></i>
+                                                </div>
+                                                <div class="no-data-text">لا توجد بيانات</div>
+                                            {% endif %}
+                                        </td>
+                                    {% endwith %}
+                                {% endfor %}
+
+                                <td class="actions-cell actions-column">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <a href="{% url 'consommation_create' %}?user={{ user_data.user.id }}"
+                                           class="action-btn btn-add"
+                                           title="إضافة استهلاك">
+                                            <i class="fas fa-plus"></i>
+                                            إضافة
+                                        </a>
+
+                                        {% if user_data.latest_consumption %}
+                                            <a href="{% url 'consommation_detail' user_data.latest_consumption.pk %}"
+                                               class="action-btn btn-view"
+                                               title="عرض التفاصيل">
+                                                <i class="fas fa-eye"></i>
+                                                عرض
+                                            </a>
+                                            <a href="{% url 'consommation_update' user_data.latest_consumption.pk %}"
+                                               class="action-btn btn-edit"
+                                               title="تعديل">
+                                                <i class="fas fa-edit"></i>
+                                                تعديل
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{{ months|length|add:2 }}" class="empty-state">
+                                    <div class="empty-icon">
+                                        <i class="fas fa-search"></i>
+                                    </div>
+                                    <h5>لا توجد بيانات</h5>
+                                    <p>لم يتم العثور على أي مستخدمين أو استهلاك حسب المعايير المحددة</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon text-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stats-number text-primary">{{ total_users }}</div>
+                        <div class="stats-label">إجمالي المستخدمين</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon text-success">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="stats-number text-success">{{ total_consumption|floatformat:1 }}</div>
+                        <div class="stats-label">إجمالي الاستهلاك (م³)</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon text-warning">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="stats-number text-warning">{{ total_amount|floatformat:2 }}</div>
+                        <div class="stats-label">إجمالي المبلغ (درهم)</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon text-info">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stats-number text-info">{{ total_records }}</div>
+                        <div class="stats-label">إجمالي السجلات</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fonction pour appliquer les filtres
+        function applyFilters() {
+            const params = new URLSearchParams();
+
+            const user = document.querySelector('select[name="user"]').value;
+            const year = document.querySelector('select[name="year"]').value;
+            const search = document.querySelector('input[name="search"]').value;
+            const tarif = document.querySelector('select[name="tarif"]').value;
+
+            if (user) params.append('user', user);
+            if (year) params.append('year', year);
+            if (search.trim()) params.append('search', search.trim());
+            if (tarif) params.append('tarif', tarif);
+
+            window.location.href = window.location.pathname + '?' + params.toString();
+        }
+
+        // Fonction pour réinitialiser les filtres
+        function resetFilters() {
+            window.location.href = window.location.pathname;
+        }
+
+        // Auto-submit pour les sélecteurs
+        document.querySelectorAll('select[name]').forEach(select => {
+            select.addEventListener('change', applyFilters);
+        });
+
+        // Recherche avec Enter
+        document.querySelector('input[name="search"]').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyFilters();
+            }
+        });
+
+        // Amélioration des interactions
+        document.querySelectorAll('.consumption-cell').forEach(cell => {
+            if (!cell.classList.contains('no-data')) {
+                cell.style.cursor = 'pointer';
+
+                cell.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.02)';
+                    this.style.zIndex = '10';
+                });
+
+                cell.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                    this.style.zIndex = 'auto';
+                });
+            }
+        });
+
+        // Gestion optimisée du scroll
+        const tableContainer = document.querySelector('.table-container');
+        let scrollTimeout;
+
+        tableContainer.addEventListener('scroll', function() {
+            clearTimeout(scrollTimeout);
+            this.classList.add('scrolling');
+
+            scrollTimeout = setTimeout(() => {
+                this.classList.remove('scrolling');
+            }, 150);
+        });
+
+        // Indicateur de chargement pour les actions asynchrones
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (this.getAttribute('href') && !this.getAttribute('href').startsWith('#')) {
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    this.disabled = true;
+                }
+            });
+        });
+
+        // Amélioration de l'accessibilité
+        document.addEventListener('keydown', function(e) {
+            // Échapper pour réinitialiser les filtres
+            if (e.key === 'Escape') {
+                const searchInput = document.querySelector('input[name="search"]');
+                if (searchInput === document.activeElement && searchInput.value) {
+                    searchInput.value = '';
+                    applyFilters();
+                }
+            }
+
+            // Ctrl+F pour focus sur recherche
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.querySelector('input[name="search"]').focus();
+            }
+        });
+
+        // Feedback visuel pour les actions
+        function showFeedback(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Sauvegarde des préférences de filtre
+        function saveFilterPreferences() {
+            const filters = {
+                user: document.querySelector('select[name="user"]').value,
+                year: document.querySelector('select[name="year"]').value,
+                search: document.querySelector('input[name="search"]').value,
+                tarif: document.querySelector('select[name="tarif"]').value
+            };
+            localStorage.setItem('waterConsumptionFilters', JSON.stringify(filters));
+        }
+
+        // Restauration des préférences de filtre
+        function loadFilterPreferences() {
+            const saved = localStorage.getItem('waterConsumptionFilters');
+            if (saved) {
+                try {
+                    const filters = JSON.parse(saved);
+                    if (filters.user) document.querySelector('select[name="user"]').value = filters.user;
+                    if (filters.year) document.querySelector('select[name="year"]').value = filters.year;
+                    if (filters.search) document.querySelector('input[name="search"]').value = filters.search;
+                    if (filters.tarif) document.querySelector('select[name="tarif"]').value = filters.tarif;
+                } catch (e) {
+                    console.warn('Erreur lors du chargement des préférences de filtre');
+                }
+            }
+        }
+
+        // Animation des statistiques au chargement
+        function animateStats() {
+            document.querySelectorAll('.stats-number').forEach(stat => {
+                const finalValue = parseFloat(stat.textContent) || 0;
+                let currentValue = 0;
+                const increment = finalValue / 30;
+
+                const timer = setInterval(() => {
+                    currentValue += increment;
+                    if (currentValue >= finalValue) {
+                        currentValue = finalValue;
+                        clearInterval(timer);
+                    }
+
+                    if (finalValue % 1 === 0) {
+                        stat.textContent = Math.floor(currentValue);
+                    } else {
+                        stat.textContent = currentValue.toFixed(1);
+                    }
+                }, 50);
+            });
+        }
+
+        // Détection des changements de données
+        function checkForUpdates() {
+            // Simulation de vérification des mises à jour
+            setInterval(() => {
+                // Dans une vraie application, cela ferait un appel AJAX
+                // pour vérifier s'il y a de nouvelles données
+                console.log('Vérification des mises à jour...');
+            }, 30000); // Toutes les 30 secondes
+        }
+
+        // Export des données visibles
+        function exportData() {
+            const table = document.querySelector('.consumption-table table');
+            const rows = Array.from(table.querySelectorAll('tr'));
+
+            let csv = [];
+            rows.forEach(row => {
+                const cells = Array.from(row.querySelectorAll('th, td'));
+                const rowData = cells.map(cell => {
+                    return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                });
+                csv.push(rowData.join(','));
+            });
+
+            const csvContent = csv.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'water_consumption_' + new Date().toISOString().split('T')[0] + '.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Raccourcis clavier
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey) {
+                switch(e.key) {
+                    case 'e':
+                        e.preventDefault();
+                        exportData();
+                        showFeedback('تم تصدير البيانات بنجاح', 'success');
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        resetFilters();
+                        break;
+                }
+            }
+        });
+
+        // Mode sombre (optionnel)
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Chargement des préférences
+            loadFilterPreferences();
+
+            // Animation des statistiques
+            setTimeout(animateStats, 500);
+
+            // Démarrage de la vérification des mises à jour
+            checkForUpdates();
+
+            // Mode sombre si activé
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+
+            // Sauvegarde automatique des filtres
+            document.querySelectorAll('select[name], input[name]').forEach(input => {
+                input.addEventListener('change', saveFilterPreferences);
+            });
+
+            console.log('Interface de gestion de la consommation d\'eau initialisée');
+        });
+
+        // Gestion des erreurs globales
+        window.addEventListener('error', function(e) {
+            console.error('Erreur JavaScript:', e.error);
+            showFeedback('Une erreur s\'est produite. Veuillez actualiser la page.', 'danger');
+        });
+
+        // Optimisation des performances
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Recherche avec debounce pour éviter trop d'appels
+        const debouncedSearch = debounce(applyFilters, 300);
+        document.querySelector('input[name="search"]').addEventListener('input', debouncedSearch);
+    </script>
+
+    <!-- Styles pour le mode sombre (optionnel) -->
+    <style>
+        .dark-mode {
+            --primary-blue: #4c9aff;
+            --secondary-blue: #0d1b2a;
+            --success-green: #36b37e;
+            --warning-orange: #ffab00;
+            --danger-red: #ff5630;
+            --neutral-gray: #b3bac5;
+            --light-bg: #0d1117;
+            --white: #161b22;
+            --border-light: #30363d;
+        }
+
+        .dark-mode body {
+            background-color: var(--light-bg);
+            color: #c9d1d9;
+        }
+
+        .dark-mode .filter-card,
+        .dark-mode .consumption-table,
+        .dark-mode .stats-card {
+            background-color: var(--white);
+            border-color: var(--border-light);
+            color: #c9d1d9;
+        }
+
+        .dark-mode .form-control,
+        .dark-mode .form-select {
+            background-color: var(--white);
+            border-color: var(--border-light);
+            color: #c9d1d9;
+        }
+
+        .dark-mode .form-control:focus,
+        .dark-mode .form-select:focus {
+            background-color: var(--white);
+            border-color: var(--primary-blue);
+            color: #c9d1d9;
+        }
+
+        .dark-mode .user-info {
+            background-color: #1c2128;
+        }
+
+        .dark-mode .actions-cell {
+            background-color: #1c2128;
+        }
+
+        /* Bouton pour toggle le mode sombre */
+        .dark-mode-toggle {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+
+        .dark-mode-toggle:hover {
+            transform: scale(1.1);
+            background: #0052cc;
+        }
+    </style>
+
+    <!-- Bouton mode sombre -->
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()" title="تبديل الوضع المظلم">
+        <i class="fas fa-moon"></i>
+    </button>
+
+</body>
+</html>

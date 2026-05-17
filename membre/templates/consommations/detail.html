@@ -1,0 +1,355 @@
+{% load math_filters %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail Consommation - {{ consommation.user.nom }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+        }
+        .consumption-card {
+            border-left: 4px solid #28a745;
+            background-color: #f8f9fa;
+        }
+        .price-card {
+            border-left: 4px solid #007bff;
+            background-color: #f8f9fa;
+        }
+        .calculation-detail {
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+        .navigation-btn {
+            min-width: 120px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- En-tête avec navigation -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="mb-1">
+                            <i class="fas fa-tint text-primary"></i>
+                            Détail de la consommation
+                        </h1>
+                        <p class="text-muted mb-0">{{ consommation.user.nom }} - {{ consommation.mois|date:"F Y" }}</p>
+                    </div>
+                    <div>
+                        <a href="{% url 'consommation_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list"></i>
+                            Liste des consommations
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Informations principales -->
+            <div class="col-md-8">
+                <!-- Carte d'information utilisateur -->
+                <div class="card info-card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h3 class="mb-1">
+                                    <i class="fas fa-user"></i>
+                                    {{ consommation.user.nom }}
+                                </h3>
+                                <p class="mb-1">
+                                    <i class="fas fa-hashtag"></i>
+                                    Compteur N° {{ consommation.user.numero_3adad }}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="fas fa-tag"></i>
+                                    {% if consommation.user.tarif_special %}
+                                        <span class="badge bg-warning text-dark">Tarif Spécial</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark">Tarif Standard</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="display-6">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="h5 mb-0">{{ consommation.mois|date:"M Y" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Détails de la consommation -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card consumption-card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-tint text-success"></i>
+                                    Consommation
+                                </h5>
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <div class="border-end">
+                                            <h6 class="text-muted">Précédente</h6>
+                                            <div class="h4 text-warning">{{ consommation.cons_dernier|floatformat:2 }}</div>
+                                            <small class="text-muted">litres</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <h6 class="text-muted">Actuelle</h6>
+                                        <div class="h4 text-success">{{ consommation.cons_actuel|floatformat:2 }}</div>
+                                        <small class="text-muted">litres</small>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="text-center">
+                                    <h6 class="text-muted">Consommation du mois</h6>
+                                    <div class="h3 text-primary mb-0">{{ consommation.consommation_liters|floatformat:2 }} L</div>
+                                    <span class="badge
+                                        {% if consommation.consommation_category == 'high' %}bg-danger
+                                        {% elif consommation.consommation_category == 'medium' %}bg-warning
+                                        {% else %}bg-success{% endif %}">
+                                        {{ consommation.get_consumption_category_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card price-card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-calculator text-primary"></i>
+                                    Facturation
+                                </h5>
+                                <div class="calculation-detail p-3 mb-3">
+                                    <div class="mb-2"><strong>Calcul détaillé:</strong></div>
+                                    {% if consommation.user.tarif_special %}
+                                        {% if consommation.consommation_liters <= 5 %}
+                                            <div>{{ consommation.consommation_liters|floatformat:2 }} L × 10 MAD/L</div>
+                                            <div>= {{ consommation.prix }} MAD</div>
+                                        {% else %}
+                                            <div>5 L × 10 MAD/L = 50 MAD</div>
+                                            <div>{{ consommation.consommation_liters|add:"-5"|floatformat:2 }} L × 15 MAD/L = {{ consommation.consommation_liters|add:"-5"|multiply:"15"|floatformat:2 }} MAD</div>
+                                            <div>Frais fixes = 10 MAD</div>
+                                            <hr>
+                                            <div><strong>Total = {{ consommation.prix }} MAD</strong></div>
+                                        {% endif %}
+                                    {% else %}
+                                        {% if consommation.consommation_liters <= 5 %}
+                                            <div>{{ consommation.consommation_liters|floatformat:2 }} L × 10 MAD/L = {{ consommation.consommation_liters|multiply:"10"|floatformat:2 }} MAD</div>
+                                            <div>Frais fixes = 10 MAD</div>
+                                            <hr>
+                                            <div><strong>Total = {{ consommation.prix }} MAD</strong></div>
+                                        {% else %}
+                                            <div>5 L × 10 MAD/L = 50 MAD</div>
+                                            <div>{{ consommation.consommation_liters|add:"-5"|floatformat:2 }} L × 15 MAD/L = {{ consommation.consommation_liters|add:"-5"|multiply:"15"|floatformat:2 }} MAD</div>
+                                            <div>Frais fixes = 10 MAD</div>
+                                            <hr>
+                                            <div><strong>Total = {{ consommation.prix }} MAD</strong></div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                <div class="text-center">
+                                    <h6 class="text-muted">Montant à payer</h6>
+                                    <div class="h2 text-primary mb-0">{{ consommation.prix }} MAD</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations supplémentaires -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle text-info"></i>
+                            Informations complémentaires
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Date d'enregistrement:</strong><br>
+                                {{ consommation.date_creation|date:"d/m/Y à H:i" }}</p>
+
+                                {% if consommation.date_modification != consommation.date_creation %}
+                                    <p><strong>Dernière modification:</strong><br>
+                                    {{ consommation.date_modification|date:"d/m/Y à H:i" }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Statut utilisateur:</strong><br>
+                                {% if consommation.user.actif %}
+                                    <span class="badge bg-success">Actif</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactif</span>
+                                {% endif %}
+                                </p>
+
+                                <p><strong>Compte créé le:</strong><br>
+                                {{ consommation.user.date_creation|date:"d/m/Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar avec actions et navigation -->
+            <div class="col-md-4">
+                <!-- Actions -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs"></i>
+                            Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'consommation_update' consommation.pk %}" class="btn btn-outline-primary">
+                                <i class="fas fa-edit"></i>
+                                Modifier
+                            </a>
+                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                <i class="fas fa-trash"></i>
+                                Supprimer
+                            </button>
+                            <hr>
+                            <a href="{% url 'consommation_create' %}" class="btn btn-success">
+                                <i class="fas fa-plus"></i>
+                                Nouvelle consommation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation dans l'historique -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history"></i>
+                            Navigation
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if previous_consommation %}
+                            <a href="{% url 'consommation_detail' previous_consommation.pk %}"
+                               class="btn btn-outline-secondary btn-sm navigation-btn mb-2 w-100">
+                                <i class="fas fa-arrow-left"></i>
+                                {{ previous_consommation.mois|date:"M Y" }}
+                            </a>
+                        {% endif %}
+
+                        {% if next_consommation %}
+                            <a href="{% url 'consommation_detail' next_consommation.pk %}"
+                               class="btn btn-outline-secondary btn-sm navigation-btn w-100">
+                                <i class="fas fa-arrow-right"></i>
+                                {{ next_consommation.mois|date:"M Y" }}
+                            </a>
+                        {% endif %}
+
+                        {% if not previous_consommation and not next_consommation %}
+                            <p class="text-muted text-center mb-0">
+                                <i class="fas fa-info-circle"></i><br>
+                                Aucune autre consommation pour cet utilisateur
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Statistiques rapides -->
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line"></i>
+                            Statistiques
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center">
+                            <div class="mb-3">
+                                <h6 class="text-muted">Consommation totale</h6>
+                                <div class="h5 text-primary">{{ consommation.user.get_total_consumption|floatformat:2 }} L</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-muted">Montant total payé</h6>
+                                <div class="h5 text-success">{{ consommation.user.get_total_paid|floatformat:2 }} MAD</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de suppression -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Confirmer la suppression</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            Êtes-vous sûr de vouloir supprimer cette consommation de <strong>{{ consommation.user.nom }}</strong> ({{ consommation.mois|date:"F Y" }}) ?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JS Bootstrap et script suppression -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        let deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        let deleteBtn = document.querySelector('[data-bs-target="#deleteModal"]');
+
+        deleteBtn.addEventListener('click', () => {
+            deleteModal.show();
+        });
+
+        document.getElementById('confirmDelete').addEventListener('click', () => {
+            fetch("{% url 'consommation_delete_ajax' consommation.pk %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = "{% url 'consommation_list' %}";
+                } else {
+                    alert("Erreur : " + data.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Une erreur est survenue.");
+            });
+            deleteModal.hide();
+        });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>إضافة دوّار - نظام تدبير الانخراط</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body { 
+      font-family: 'Arial', 'Noto Sans Arabic', sans-serif; 
+      direction: rtl; 
+      text-align: right; 
+      background-color: #f8fafc;
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Header Styles */
+    .header {
+      background: white;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 4rem;
+    }
+
+    .nav-desktop {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-radius: 0.375rem;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s;
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .nav-link.active {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .nav-link:not(.active) {
+      color: #374151;
+    }
+
+    .nav-link:not(.active):hover {
+      background-color: #f9fafb;
+      color: #111827;
+    }
+
+    .nav-link i {
+      margin-left: 0.5rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #1f2937;
+    }
+
+    .menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      border-radius: 0.375rem;
+      color: #374151;
+      background: none;
+      border: none;
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 44px;
+      transition: all 0.2s;
+    }
+
+    .menu-button:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .nav-mobile {
+      display: none;
+      background: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      position: absolute;
+      width: 100%;
+      z-index: 40;
+    }
+
+    .nav-mobile.show {
+      display: block;
+    }
+
+    .nav-mobile-content {
+      padding: 0.5rem;
+    }
+
+    .nav-mobile .nav-link {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Main Content Styles */
+    .main-container {
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .card:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-section {
+      padding: 1.5rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .section-title i {
+      color: #3b82f6;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: all 0.2s;
+      background: white;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .submit-button {
+      width: 100%;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+    }
+
+    .submit-button:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      transform: translateY(-2px);
+    }
+
+    /* Douar List Styles */
+    .douar-list {
+      list-style: none;
+    }
+
+    .douar-item {
+      padding: 1rem;
+      border-bottom: 1px solid #f3f4f6;
+      transition: all 0.2s;
+    }
+
+    .douar-item:hover {
+      background-color: #f9fafb;
+    }
+
+    .douar-item:last-child {
+      border-bottom: none;
+    }
+
+    .douar-name {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .douar-name i {
+      color: #ef4444;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .action-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+      min-height: 44px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .action-button i {
+      margin-left: 0.25rem;
+    }
+
+    .action-button.green {
+      background-color: #059669;
+      color: white;
+    }
+
+    .action-button.green:hover {
+      background-color: #047857;
+    }
+
+    .action-button.blue {
+      background-color: #2563eb;
+      color: white;
+    }
+
+    .action-button.blue:hover {
+      background-color: #1d4ed8;
+    }
+
+    .action-button.yellow {
+      background-color: #d97706;
+      color: white;
+    }
+
+    .action-button.yellow:hover {
+      background-color: #b45309;
+    }
+
+    .action-button.red {
+      background-color: #dc2626;
+      color: white;
+    }
+
+    .action-button.red:hover {
+      background-color: #b91c1c;
+    }
+
+    .full-width-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Modal Styles */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 1rem;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 400px;
+      margin: auto;
+    }
+
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 1rem;
+    }
+
+    .modal-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .modal-button {
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+    }
+
+    .modal-button.primary {
+      background-color: #3b82f6;
+      color: white;
+    }
+
+    .modal-button.primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .modal-button.danger {
+      background-color: #dc2626;
+      color: white;
+    }
+
+    .modal-button.danger:hover {
+      background-color: #b91c1c;
+    }
+
+    .modal-button.secondary {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .modal-button.secondary:hover {
+      background-color: #e5e7eb;
+    }
+
+    /* Notification Styles */
+    .notification {
+      position: fixed;
+      top: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 1rem;
+      background: #d1fae5;
+      border: 1px solid #a7f3d0;
+      border-radius: 0.5rem;
+      color: #065f46;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .notification.show {
+      display: flex;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #6b7280;
+    }
+
+    .empty-state i {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: #d1d5db;
+    }
+
+    /* Footer */
+    .footer {
+      background: white;
+      margin-top: 2rem;
+      padding: 1rem;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      color: #6b7280;
+      font-size: 0.875rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .nav-desktop {
+        display: none;
+      }
+
+      .menu-button {
+        display: flex;
+      }
+
+      .main-container {
+        margin: 1rem auto;
+        padding: 0 0.5rem;
+      }
+
+      .card-section {
+        padding: 1rem;
+      }
+
+      .modal-buttons {
+        flex-direction: column;
+      }
+
+      /* تحسينات للأجهزة المحمولة */
+      input, button, a {
+        font-size: 16px !important; /* منع التكبير التلقائي في iOS */
+      }
+      
+      .touch-target {
+        min-height: 44px; /* الحد الأدنى الموصى به لمنطقة اللمس */
+      }
+    }
+
+    /* تحسين تجربة النقر والاستجابة */
+    .tap-highlight {
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+      tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <div class="header-content">
+        <nav class="nav-desktop">
+          <a href="{% url 'ajouter_douar' %}" class="nav-link active">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>الدواوير</span>
+          </a>
+          <a href="{% url 'statistiques_inkhirat' %}" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>الإحصائيات</span>
+          </a>
+          <a href="{% url 'user_management' %}" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>العدادات</span>
+          </a>
+        </nav>
+
+        <div class="logo">
+          <h1>نظام تدبير الانخراط</h1>
+        </div>
+
+        <button id="menu-button" class="menu-button">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <nav id="nav-mobile" class="nav-mobile">
+        <div class="nav-mobile-content">
+          <a href="{% url 'ajouter_douar' %}" class="nav-link active">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>الدواوير</span>
+          </a>
+          <a href="{% url 'statistiques_inkhirat' %}" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>الإحصائيات</span>
+          </a>
+          <a href="{% url 'user_management' %}" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>العدادات</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notification -->
+  <div id="notification" class="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notification-message"></span>
+    <button type="button" onclick="closeNotification()" class="mr-auto">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  
+  <!-- Main Content -->
+  <main class="main-container">
+    <div class="card">
+      <!-- Add Douar Section -->
+      <div class="card-section">
+        <h2 class="section-title">
+          <i class="fas fa-plus-circle"></i>
+          إضافة دوّار جديد
+        </h2>
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="nom" class="form-label">اسم الدوّار</label>
+            <input 
+              type="text" 
+              name="nom" 
+              id="nom" 
+              class="form-input touch-target" 
+              placeholder="أدخل اسم الدوّار"
+              required
+            >
+          </div>
+          <button type="submit" class="submit-button touch-target tap-highlight">
+            <i class="fas fa-save"></i>
+            حفظ
+          </button>
+        </form>
+      </div>
+      
+      <!-- Existing Douars Section -->
+      <div class="card-section">
+        <h3 class="section-title">
+          <i class="fas fa-map-marker-alt"></i>
+          لائحة الدواوير الموجودة
+        </h3>
+        
+        <ul class="douar-list">
+          {% for douar in douars %}
+            <li class="douar-item">
+              <div class="douar-name">
+                <i class="fas fa-map-pin"></i>
+                <span>{{ douar.nom }}</span>
+              </div>
+              
+              <div class="action-grid">
+                <a href="{% url 'ajouter_membre' douar_id=douar.id %}" class="action-button green touch-target tap-highlight">
+                  <i class="fas fa-user-plus"></i>
+                  <span>إضافة عضو</span>
+                </a>
+                
+                <a href="{% url 'liste_adhesions' douar_id=douar.id %}" class="action-button blue touch-target tap-highlight">
+                  <i class="fas fa-users"></i>
+                  <span>الأعضاء</span>
+                </a>
+                
+                <div class="full-width-grid">
+                  <button 
+                    onclick="editDouar('{{ douar.id }}', '{{ douar.nom }}')" 
+                    class="action-button yellow touch-target tap-highlight"
+                  >
+                    <i class="fas fa-edit"></i>
+                    <span>تعديل</span>
+                  </button>
+                  
+                  <button 
+                    onclick="confirmDeleteDouar('{{ douar.id }}', '{{ douar.nom }}')" 
+                    class="action-button red touch-target tap-highlight"
+                  >
+                    <i class="fas fa-trash-alt"></i>
+                    <span>حذف</span>
+                  </button>
+                </div>
+              </div>
+            </li>
+          {% empty %}
+            <li class="empty-state">
+              <i class="fas fa-info-circle"></i>
+              <p>لا يوجد أي دوّار حالياً.</p>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h3 class="modal-title">تعديل الدوّار</h3>
+      <form id="editForm" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="_method" value="PUT">
+        <div class="form-group">
+          <label for="edit_nom" class="form-label">اسم الدوّار</label>
+          <input 
+            type="text" 
+            name="nom" 
+            id="edit_nom" 
+            class="form-input touch-target" 
+            required
+          >
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" class="modal-button primary touch-target">
+            <i class="fas fa-save"></i>
+            حفظ التغييرات
+          </button>
+          <button type="button" onclick="closeEditModal()" class="modal-button secondary touch-target">
+            <i class="fas fa-times"></i>
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Modal -->
+  <div id="deleteModal" class="modal">
+    <div class="modal-content">
+      <h3 class="modal-title">تأكيد الحذف</h3>
+      <p style="margin-bottom: 1rem; color: #6b7280;">
+        هل أنت متأكد من رغبتك في حذف الدوّار "<span id="douarToDelete"></span>"؟
+      </p>
+      <div class="modal-buttons">
+        <form id="deleteForm" method="POST" action="" style="width: 100%;">
+          {% csrf_token %}
+          <input type="hidden" name="_method" value="DELETE">
+          <button type="submit" class="modal-button danger touch-target" style="width: 100%; margin-bottom: 0.5rem;">
+            <i class="fas fa-trash-alt"></i>
+            تأكيد الحذف
+          </button>
+        </form>
+        <button type="button" onclick="closeDeleteModal()" class="modal-button secondary touch-target">
+          <i class="fas fa-times"></i>
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>نظام تدبير الانخراط © 2025</p>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Mobile menu toggle
+      const menuButton = document.getElementById('menu-button');
+      const navMobile = document.getElementById('nav-mobile');
+
+      if (menuButton && navMobile) {
+        menuButton.addEventListener('click', () => {
+          navMobile.classList.toggle('show');
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', (event) => {
+          if (!menuButton.contains(event.target) && !navMobile.contains(event.target)) {
+            navMobile.classList.remove('show');
+          }
+        });
+      }
+      
+      // Show success messages
+      const urlParams = new URLSearchParams(window.location.search);
+      const message = urlParams.get('message');
+      if (message) {
+        showNotification(decodeURIComponent(message));
+      }
+    });
+    
+    // Notification functions
+    function showNotification(message) {
+      const notification = document.getElementById('notification');
+      const messageElement = document.getElementById('notification-message');
+      
+      messageElement.textContent = message;
+      notification.classList.add('show');
+      
+      // Auto hide after 3 seconds
+      setTimeout(() => {
+        closeNotification();
+      }, 3000);
+    }
+    
+    function closeNotification() {
+      const notification = document.getElementById('notification');
+      notification.classList.remove('show');
+    }
+    
+    // Edit modal functions
+    function editDouar(id, nom) {
+      document.getElementById('edit_nom').value = nom;
+      document.getElementById('editForm').action = `/update-douar/${id}/`;
+      document.getElementById('editModal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    
+    // Delete modal functions
+    function confirmDeleteDouar(id, nom) {
+      document.getElementById('douarToDelete').textContent = nom;
+      document.getElementById('deleteForm').action = `/delete-douar/${id}/`;
+      document.getElementById('deleteModal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    // Close modals when clicking outside
+    document.addEventListener('click', (event) => {
+      const editModal = document.getElementById('editModal');
+      const deleteModal = document.getElementById('deleteModal');
+      
+      if (event.target === editModal) {
+        closeEditModal();
+      }
+      
+      if (event.target === deleteModal) {
+        closeDeleteModal();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>إحصائيات الانخراطات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    @media (max-width: 640px) {
+      .text-right {
+        text-align: right !important;
+      }
+      .table-auto {
+        width: 100%;
+      }
+    }
+    
+    .table-container {
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e0 #f7fafc;
+    }
+    
+    .table-container::-webkit-scrollbar {
+      height: 8px;
+    }
+    
+    .table-container::-webkit-scrollbar-track {
+      background: #f7fafc;
+    }
+    
+    .table-container::-webkit-scrollbar-thumb {
+      background-color: #cbd5e0;
+      border-radius: 6px;
+    }
+    
+    .year-label {
+      writing-mode: vertical-lr;
+      text-orientation: mixed;
+      white-space: nowrap;
+      transform: rotate(180deg);
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      .dark-mode-support {
+        background-color: #1a202c;
+        color: #e2e8f0;
+      }
+    }
+    
+    .touch-target {
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-sm">
+  <!-- Header avec navigation -->
+  <header class="bg-white shadow-sm sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex">
+          <div class="flex-shrink-0 flex items-center">
+            <h1 class="text-lg sm:text-xl font-bold text-gray-800">نظام تدبير الانخراط</h1>
+          </div>
+        </div>
+        <div class="md:hidden">
+          <button id="menu-button" type="button" class="touch-target inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500">
+            <span class="sr-only">فتح القائمة</span>
+            <i class="fas fa-bars text-lg"></i>
+          </button>
+        </div>
+        
+        <!-- Menu de navigation pour tablette/desktop -->
+        <nav class="hidden md:flex space-x-4 space-x-reverse">
+          <a href="{% url 'ajouter_douar' %}" class="px-3 py-2 rounded-md text-base font-medium text-gray-900 hover:bg-gray-100">الرئيسية</a>
+          <a href="{% url 'ajouter_douar' %}" class="px-3 py-2 rounded-md text-base font-medium text-gray-900 hover:bg-gray-100">الدواوير</a>
+          <a href="{% url 'statistiques_inkhirat' %}" class="px-3 py-2 rounded-md text-base font-medium text-gray-900 bg-gray-100">الإحصائيات</a>
+        </nav>
+      </div>
+    </div>
+    
+    <!-- Menu mobile -->
+    <div id="menu" class="hidden md:hidden bg-white shadow-md">
+      <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+        <a href="{% url 'ajouter_douar' %}" class="touch-target block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-100">الرئيسية</a>
+        <a href="{% url 'ajouter_douar' %}" class="touch-target block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-100">الدواوير</a>
+        <a href="{% url 'statistiques_inkhirat' %}" class="touch-target block px-3 py-3 rounded-md text-base font-medium text-gray-900 bg-gray-100">الإحصائيات</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto mt-4 sm:mt-6 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white p-4 sm:p-6 rounded-lg shadow-md">
+      <div class="flex flex-col sm:flex-row justify-between items-center mb-4 sm:mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-center sm:text-right mb-4 sm:mb-0">
+          <i class="fas fa-chart-bar text-blue-600 ml-2"></i>
+          إحصائيات الانخراطات حسب الدواوير والسنوات
+        </h2>
+        
+        <!-- Filtres et options d'affichage -->
+        <div class="flex flex-wrap gap-2 justify-center sm:justify-end">
+          <select id="visualOption" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">كل السنوات</option>
+            {% for annee in annees %}
+              <option value="{{ annee }}">{{ annee }}</option>
+            {% endfor %}
+          </select>
+          
+          <button id="toggleView" class="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <i class="fas fa-chart-line ml-1"></i>
+            عرض الرسم البياني
+          </button>
+        </div>
+      </div>
+      
+      <!-- Vue mobile des statistiques -->
+      <div class="block sm:hidden mb-6">
+        <div class="space-y-4">
+          {% for row in stats %}
+            <div class="bg-white border rounded-lg shadow-sm p-3">
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="font-bold text-lg">{{ row.douar }}</h3>
+                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-semibold">
+                  المجموع: {{ row.total }}
+                </span>
+              </div>
+              
+              <div class="grid grid-cols-3 gap-2 text-center">
+                {% for annee, count in row.adhesions_dict.items %}
+                  {% if count > 0 %}
+                    <div class="bg-gray-50 rounded p-2">
+                      <div class="font-semibold">{{ annee }}</div>
+                      <div class="text-sm {% if count > 5 %}text-green-600{% else %}text-gray-600{% endif %}">
+                        {{ count }}
+                      </div>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      
+      <!-- Vue tablette/desktop des statistiques -->
+      <div class="hidden sm:block mb-6">
+        <div class="table-container">
+          <table class="w-full table-auto border border-gray-300">
+            <thead class="bg-gray-200">
+              <tr class="text-center">
+                <th class="border p-2 bg-gray-300 sticky right-0">الدوار</th>
+                <th class="border p-2 bg-gray-300 sticky right-24">المجموع</th>
+                {% for annee in annees %}
+                  <th class="border p-2 align-bottom">
+                    <span class="year-label">{{ annee }}</span>
+                  </th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in stats %}
+                <tr class="text-center hover:bg-gray-50">
+                  <td class="border p-2 font-semibold bg-gray-100 sticky right-0">{{ row.douar }}</td>
+                  <td class="border p-2 text-blue-700 font-semibold bg-gray-50 sticky right-24">{{ row.total }}</td>
+                  {% for count in row.adhesions %}
+                    <td class="border p-2 {% if count > 5 %}text-green-600 font-medium{% endif %}">
+                      {{ count }}
+                    </td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Visualisation graphique -->
+      <div id="chartContainer" class="hidden mt-6 p-4 bg-white rounded-lg shadow-md h-96">
+        <canvas id="adhesionsChart"></canvas>
+      </div>
+    </div>
+    
+    <!-- Stats Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+      <div class="bg-white p-4 rounded-lg shadow-md">
+        <h3 class="text-lg font-bold mb-2 text-center text-blue-600">
+          <i class="fas fa-users ml-2"></i>
+          إجمالي الأعضاء
+        </h3>
+        <p class="text-3xl font-bold text-center">{{ total_membres }}</p>
+      </div>
+      
+      <div class="bg-white p-4 rounded-lg shadow-md">
+        <h3 class="text-lg font-bold mb-2 text-center text-green-600">
+          <i class="fas fa-check-circle ml-2"></i>
+          إجمالي الانخراطات
+        </h3>
+        <p class="text-3xl font-bold text-center">{{ total_inkhirat }}</p>
+      </div>
+      
+      <div class="bg-white p-4 rounded-lg shadow-md">
+        <h3 class="text-lg font-bold mb-2 text-center text-purple-600">
+          <i class="fas fa-map-marker-alt ml-2"></i>
+          عدد الدواوير
+        </h3>
+        <p class="text-3xl font-bold text-center">{{ total_douars }}</p>
+      </div>
+    </div>
+  </main>
+  
+  <footer class="bg-white mt-8 py-4 border-t border-gray-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="text-center text-gray-500 text-sm">
+        نظام تدبير الانخراط © 2025
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Gestion du menu mobile
+      const menuButton = document.getElementById('menu-button');
+      const menu = document.getElementById('menu');
+      
+      if (menuButton && menu) {
+        menuButton.addEventListener('click', () => {
+          menu.classList.toggle('hidden');
+        });
+        
+        // Fermer le menu quand on clique à l'extérieur
+        document.addEventListener('click', (event) => {
+          if (!menu.contains(event.target) && !menuButton.contains(event.target) && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+          }
+        });
+      }
+      
+      // Toggle entre tableau et graphique
+      const toggleViewBtn = document.getElementById('toggleView');
+      const chartContainer = document.getElementById('chartContainer');
+      let isChartVisible = false;
+      
+      if (toggleViewBtn && chartContainer) {
+        toggleViewBtn.addEventListener('click', () => {
+          isChartVisible = !isChartVisible;
+          if (isChartVisible) {
+            chartContainer.classList.remove('hidden');
+            toggleViewBtn.innerHTML = '<i class="fas fa-table ml-1"></i> عرض الجدول';
+            initializeChart();
+          } else {
+            chartContainer.classList.add('hidden');
+            toggleViewBtn.innerHTML = '<i class="fas fa-chart-line ml-1"></i> عرض الرسم البياني';
+          }
+        });
+      }
+      
+      // Initialisation du graphique
+      function initializeChart() {
+        const ctx = document.getElementById('adhesionsChart').getContext('2d');
+        const selectedYear = document.getElementById('visualOption').value;
+        
+        // Préparation des données pour le graphique
+        const chartData = {
+          labels: [],
+          datasets: []
+        };
+        
+        if (selectedYear === 'all') {
+          // Afficher les tendances sur plusieurs années pour chaque douar
+          const years = {{ annees|safe }};
+          const douars = [];
+          const datasets = [];
+          
+          {% for row in stats %}
+            douars.push('{{ row.douar }}');
+            datasets.push({
+              label: '{{ row.douar }}',
+              data: {{ row.adhesions|safe }},
+              borderColor: getRandomColor(),
+              backgroundColor: 'rgba(0, 0, 0, 0.1)',
+              tension: 0.1
+            });
+          {% endfor %}
+          
+          chartData.labels = years;
+          chartData.datasets = datasets;
+        } else {
+          // Afficher les statistiques d'une année spécifique
+          const yearIndex = {{ annees|safe }}.indexOf(parseInt(selectedYear));
+          
+          if (yearIndex !== -1) {
+            const labels = [];
+            const data = [];
+            const colors = [];
+            
+            {% for row in stats %}
+              labels.push('{{ row.douar }}');
+              data.push({{ row.adhesions|safe }}[yearIndex]);
+              colors.push(getRandomColor());
+            {% endfor %}
+            
+            chartData.labels = labels;
+            chartData.datasets = [{
+              label: 'انخراطات ' + selectedYear,
+              data: data,
+              backgroundColor: colors,
+              borderColor: colors.map(color => color.replace('0.2', '1')),
+              borderWidth: 1
+            }];
+          }
+        }
+        
+        // Création du graphique
+        const chartConfig = {
+          type: selectedYear === 'all' ? 'line' : 'bar',
+          data: chartData,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  precision: 0
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                position: 'top',
+              },
+              title: {
+                display: true,
+                text: selectedYear === 'all' ? 'تطور الانخراطات عبر السنوات' : 'انخراطات سنة ' + selectedYear
+              }
+            }
+          }
+        };
+        
+        if (window.myChart) {
+          window.myChart.destroy();
+        }
+        
+        window.myChart = new Chart(ctx, chartConfig);
+      }
+      
+      // Écouter le changement d'année
+      document.getElementById('visualOption').addEventListener('change', function() {
+        if (!chartContainer.classList.contains('hidden')) {
+          initializeChart();
+        }
+      });
+      
+      // Fonction pour générer une couleur aléatoire
+      function getRandomColor() {
+        const r = Math.floor(Math.random() * 255);
+        const g = Math.floor(Math.random() * 255);
+        const b = Math.floor(Math.random() * 255);
+        return `rgba(${r}, ${g}, ${b}, 0.2)`;
+      }
+    });
+  </script>
+</body>
+</html>

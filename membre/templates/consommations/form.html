@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .form-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 2rem;
+        }
+        .preview-section {
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-left: 4px solid #2196f3;
+        }
+        .calculation-preview {
+            font-family: 'Courier New', monospace;
+            background-color: #fff;
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-tint"></i>
+                            {{ title }}
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Messages d'erreur -->
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Formulaire -->
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            <div class="row">
+                                <!-- Utilisateur -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.user.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user text-primary"></i>
+                                        {{ form.user.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.user }}
+                                    {% if form.user.help_text %}
+                                        <div class="form-text">{{ form.user.help_text }}</div>
+                                    {% endif %}
+                                    {% if form.user.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.user.errors %}
+                                                <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Mois -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.mois.id_for_label }}" class="form-label">
+                                        <i class="fas fa-calendar text-primary"></i>
+                                        {{ form.mois.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.mois }}
+                                    {% if form.mois.help_text %}
+                                        <div class="form-text">{{ form.mois.help_text }}</div>
+                                    {% endif %}
+                                    {% if form.mois.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.mois.errors %}
+                                                <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <!-- Consommation précédente -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.cons_dernier.id_for_label }}" class="form-label">
+                                        <i class="fas fa-arrow-left text-warning"></i>
+                                        {{ form.cons_dernier.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.cons_dernier }}
+                                    {% if form.cons_dernier.help_text %}
+                                        <div class="form-text">{{ form.cons_dernier.help_text }}</div>
+                                    {% endif %}
+                                    {% if form.cons_dernier.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.cons_dernier.errors %}
+                                                <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Consommation actuelle -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.cons_actuel.id_for_label }}" class="form-label">
+                                        <i class="fas fa-arrow-right text-success"></i>
+                                        {{ form.cons_actuel.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.cons_actuel }}
+                                    {% if form.cons_actuel.help_text %}
+                                        <div class="form-text">{{ form.cons_actuel.help_text }}</div>
+                                    {% endif %}
+                                    {% if form.cons_actuel.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.cons_actuel.errors %}
+                                                <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Erreurs non liées aux champs -->
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {% for error in form.non_field_errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <!-- Section de prévisualisation -->
+                            <div class="preview-section mb-4" id="previewSection" style="display: none;">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-calculator text-info"></i>
+                                    Aperçu du calcul
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="calculation-preview">
+                                            <div><strong>Utilisateur:</strong> <span id="previewUser">-</span></div>
+                                            <div><strong>Type de tarif:</strong> <span id="previewTarif">-</span></div>
+                                            <div><strong>Consommation:</strong> <span id="previewConsommation">0 L</span></div>
+                                            <div><strong>Catégorie:</strong> <span id="previewCategorie">-</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="calculation-preview">
+                                            <div><strong>Calcul du prix:</strong></div>
+                                            <div id="previewCalcul">-</div>
+                                            <hr>
+                                            <div><strong>Total: <span id="previewTotal" class="text-primary">0.00 MAD</span></strong></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Boutons d'action -->
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'consommation_list' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left"></i>
+                                    Retour à la liste
+                                </a>
+
+                                <div>
+                                    {% if action == 'update' %}
+                                        <a href="{% url 'consommation_detail' consommation.pk %}" class="btn btn-outline-info me-2">
+                                            <i class="fas fa-eye"></i>
+                                            Voir détail
+                                        </a>
+                                    {% endif %}
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save"></i>
+                                        {% if action == 'update' %}Mettre à jour{% else %}Enregistrer{% endif %}
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Données des utilisateurs (tarifs spéciaux)
+        const users = {
+            {% for user in form.user.field.queryset %}
+                "{{ user.id }}": {
+                    "nom": "{{ user.nom }}",
+                    "numero": "{{ user.numero_3adad }}",
+                    "tarif_special": {{ user.tarif_special|yesno:"true,false" }}
+                }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        };
+
+        // Fonction de calcul du prix
+        function calculatePrice(consumption, isSpecial) {
+            let price = 0;
+
+            if (isSpecial) {
+                if (consumption <= 5) {
+                    price = consumption * 10;
+                } else {
+                    price = 5 * 10 + (consumption - 5) * 15 + 10;
+                }
+            } else {
+                if (consumption <= 5) {
+                    price = consumption * 10 + 10;
+                } else {
+                    price = 5 * 10 + (consumption - 5) * 15 + 10;
+                }
+            }
+
+            return price;
+        }
+
+        // Fonction de catégorisation
+        function getConsumptionCategory(consumption) {
+            if (consumption > 50) return { class: 'high', label: 'Élevée' };
+            if (consumption > 20) return { class: 'medium', label: 'Moyenne' };
+            return { class: 'low', label: 'Faible' };
+        }
+
+        // Fonction de mise à jour de l'aperçu
+        function updatePreview() {
+            const userSelect = document.getElementById('id_user');
+            const consActuel = parseFloat(document.getElementById('id_cons_actuel').value) || 0;
+            const consDernier = parseFloat(document.getElementById('id_cons_dernier').value) || 0;
+
+            const previewSection = document.getElementById('previewSection');
+
+            if (!userSelect.value || consActuel === 0 || consDernier === 0) {
+                previewSection.style.display = 'none';
+                return;
+            }
+
+            const user = users[userSelect.value];
+            const consumption = consActuel - consDernier;
+
+            if (consumption < 0) {
+                previewSection.style.display = 'none';
+                return;
+            }
+
+            previewSection.style.display = 'block';
+
+            // Mise à jour des informations utilisateur
+            document.getElementById('previewUser').textContent = `${user.nom} (${user.numero})`;
+            document.getElementById('previewTarif').innerHTML = user.tarif_special ?
+                '<span class="badge bg-warning">Spécial</span>' :
+                '<span class="badge bg-secondary">Standard</span>';
+
+            // Consommation et catégorie
+            document.getElementById('previewConsommation').textContent = `${consumption.toFixed(2)} L`;
+            const category = getConsumptionCategory(consumption);
+            document.getElementById('previewCategorie').innerHTML =
+                `<span class="badge bg-${category.class === 'high' ? 'danger' : category.class === 'medium' ? 'warning' : 'success'}">${category.label}</span>`;
+
+            // Calcul détaillé du prix
+            const price = calculatePrice(consumption, user.tarif_special);
+            let calculDetail = '';
+
+            if (user.tarif_special) {
+                if (consumption <= 5) {
+                    calculDetail = `${consumption.toFixed(2)} L × 10 MAD = ${price.toFixed(2)} MAD`;
+                } else {
+                    calculDetail = `5 L × 10 MAD + ${(consumption - 5).toFixed(2)} L × 15 MAD + 10 MAD fixe = ${price.toFixed(2)} MAD`;
+                }
+            } else {
+                if (consumption <= 5) {
+                    calculDetail = `${consumption.toFixed(2)} L × 10 MAD + 10 MAD fixe = ${price.toFixed(2)} MAD`;
+                } else {
+                    calculDetail = `5 L × 10 MAD + ${(consumption - 5).toFixed(2)} L × 15 MAD + 10 MAD fixe = ${price.toFixed(2)} MAD`;
+                }
+            }
+
+            document.getElementById('previewCalcul').textContent = calculDetail;
+            document.getElementById('previewTotal').textContent = `${price.toFixed(2)} MAD`;
+        }
+
+        // Écouter les changements sur les champs
+        document.getElementById('id_user').addEventListener('change', updatePreview);
+        document.getElementById('id_cons_actuel').addEventListener('input', updatePreview);
+        document.getElementById('id_cons_dernier').addEventListener('input', updatePreview);
+
+        // Initialiser l'aperçu au chargement de la page
+        document.addEventListener('DOMContentLoaded', updatePreview);
+
+        // Suggestion automatique de la consommation précédente
+        document.getElementById('id_user').addEventListener('change', function() {
+            const userId = this.value;
+            if (userId) {
+                // Ici, vous pourriez faire un appel AJAX pour récupérer la dernière consommation
+                // et pré-remplir le champ cons_dernier
+                fetch(`/api/users/${userId}/last-consumption/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.last_consumption !== null) {
+                            document.getElementById('id_cons_dernier').value = data.last_consumption;
+                            updatePreview();
+                        }
+                    })
+                    .catch(error => {
+                        console.log('Pas de dernière consommation disponible');
+                    });
+            }
+        });
+    </script>
+</body>
+</html>
